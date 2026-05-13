@@ -1,0 +1,464 @@
+<!-- =========================================================
+     RetinAI Screen-Failure Cost Calculator — HubSpot embed
+     -----------------------------------------------------------
+     Paste this entire block into a HubSpot "Custom HTML" module.
+     All CSS is scoped under .rai-calc so nothing on your page
+     will be overridden. All DOM IDs are rai_-prefixed so there
+     are no collisions with other HubSpot assets.
+     Outer background is transparent; your landing-page
+     background will show through between / around the cards.
+========================================================= -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  /* ====== Scoped styles for the RetinAI calculator ====== */
+  .rai-calc{
+    --rai-navy:#2C3E5E;
+    --rai-navy-2:#1F2D45;
+    --rai-pink:#E67FAA;
+    --rai-pink-soft:#F5D5E5;
+    --rai-blue-soft:#DBE4F0;
+    --rai-grey-900:#1A1D23;
+    --rai-grey-700:#3E4654;
+    --rai-grey-500:#6E7687;
+    --rai-grey-300:#C7CDD8;
+    --rai-grey-100:#F2F4F8;
+    --rai-white:#FFFFFF;
+    --rai-ok:#2E7D4F;
+    --rai-warn:#B0413E;
+
+    font-family:"Inter","Helvetica Neue",Arial,sans-serif;
+    color:var(--rai-grey-900);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    max-width:1120px;
+    margin:0 auto;
+    padding:0;
+    background:transparent;
+  }
+  .rai-calc *{box-sizing:border-box}
+  .rai-calc a{color:var(--rai-navy);text-decoration:none;border-bottom:1px solid currentColor}
+  .rai-calc a:hover{color:var(--rai-pink)}
+
+  .rai-calc .rai-grid{
+    display:grid;
+    grid-template-columns:minmax(0,420px) 1fr;
+    gap:24px;
+    align-items:start;
+  }
+  @media (max-width: 900px){
+    .rai-calc .rai-grid{grid-template-columns:1fr}
+  }
+
+  .rai-calc .rai-card{
+    background:var(--rai-white);
+    border:1px solid #EAEEF5;
+    border-radius:14px;
+    box-shadow:0 4px 20px rgba(28,35,54,0.05);
+    padding:26px;
+  }
+  .rai-calc .rai-card h2{
+    margin:0 0 6px;
+    font-size:20px;
+    color:var(--rai-navy);
+    font-weight:700;
+    letter-spacing:-.1px;
+  }
+  .rai-calc .rai-cardsub{color:var(--rai-grey-500);font-size:14px;margin-bottom:20px}
+
+  .rai-calc .rai-field{margin-bottom:18px}
+  .rai-calc .rai-field label{
+    display:block;font-size:13px;font-weight:600;color:var(--rai-grey-700);
+    margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px;
+  }
+  .rai-calc .rai-field input[type="text"],
+  .rai-calc .rai-field input[type="number"],
+  .rai-calc .rai-field select{
+    width:100%;padding:11px 12px;border:1.5px solid var(--rai-grey-300);border-radius:10px;
+    font-size:15px;font-family:inherit;color:var(--rai-grey-900);background:var(--rai-white);
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .rai-calc .rai-field input:focus,
+  .rai-calc .rai-field select:focus{
+    outline:none;border-color:var(--rai-navy);box-shadow:0 0 0 3px rgba(44,62,94,.12);
+  }
+  .rai-calc .rai-range-wrap{display:flex;align-items:center;gap:14px}
+  .rai-calc .rai-range-wrap input[type="range"]{flex:1;accent-color:var(--rai-navy)}
+  .rai-calc .rai-range-val{min-width:58px;text-align:right;font-weight:700;color:var(--rai-navy);font-variant-numeric:tabular-nums}
+  .rai-calc .rai-hint{font-size:12px;color:var(--rai-grey-500);margin-top:6px;line-height:1.4}
+
+  .rai-calc .rai-results-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px}
+  .rai-calc .rai-results-head h2{margin:0}
+  .rai-calc .rai-tag{
+    display:inline-flex;align-items:center;gap:6px;background:var(--rai-blue-soft);
+    color:var(--rai-navy);font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;
+    letter-spacing:.4px;text-transform:uppercase;
+  }
+
+  .rai-calc .rai-stat-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0;
+  }
+  @media (max-width:640px){ .rai-calc .rai-stat-grid{grid-template-columns:1fr} }
+  .rai-calc .rai-stat{padding:18px 16px;border-radius:12px;background:var(--rai-grey-100);border:1px solid #E7EBF2}
+  .rai-calc .rai-stat .rai-num{
+    font-size:28px;font-weight:800;color:var(--rai-navy);
+    letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1.1;
+  }
+  .rai-calc .rai-stat .rai-lbl{
+    font-size:12px;color:var(--rai-grey-500);margin-top:6px;
+    text-transform:uppercase;letter-spacing:.5px;font-weight:600;
+  }
+
+  .rai-calc .rai-compare{border:1px solid #EAEEF5;border-radius:12px;overflow:hidden;margin-top:10px}
+  .rai-calc .rai-compare .rai-row{
+    display:grid;grid-template-columns:1fr 1fr 1fr;padding:14px 16px;
+    align-items:center;font-size:14px;
+  }
+  .rai-calc .rai-compare .rai-row + .rai-row{border-top:1px solid #EEF1F6}
+  .rai-calc .rai-compare .rai-row.rai-head{
+    background:var(--rai-navy);color:var(--rai-white);text-transform:uppercase;
+    letter-spacing:.6px;font-size:11.5px;font-weight:700;padding:11px 16px;
+  }
+  .rai-calc .rai-compare .rai-cell-lbl{color:var(--rai-grey-700)}
+  .rai-calc .rai-compare .rai-baseline{text-align:right;color:var(--rai-warn);font-weight:700;font-variant-numeric:tabular-nums}
+  .rai-calc .rai-compare .rai-withai{text-align:right;color:var(--rai-ok);font-weight:700;font-variant-numeric:tabular-nums}
+  .rai-calc .rai-compare .rai-row.rai-head .rai-baseline,
+  .rai-calc .rai-compare .rai-row.rai-head .rai-withai,
+  .rai-calc .rai-compare .rai-row.rai-head .rai-cell-lbl{
+    color:var(--rai-white);font-weight:700;text-align:right;
+  }
+  .rai-calc .rai-compare .rai-row.rai-head .rai-cell-lbl{text-align:left}
+  .rai-calc .rai-compare .rai-row.rai-totals{background:#FBF7F9}
+  .rai-calc .rai-compare .rai-row.rai-totals .rai-baseline,
+  .rai-calc .rai-compare .rai-row.rai-totals .rai-withai{font-size:16px}
+
+  .rai-calc .rai-callout{
+    margin-top:22px;
+    background:linear-gradient(135deg,var(--rai-pink-soft) 0%,#FBEDF4 100%);
+    border:1px solid #F0C9DD;border-radius:12px;padding:18px 20px;
+  }
+  .rai-calc .rai-callout h3{margin:0 0 6px;font-size:16px;color:var(--rai-navy);font-weight:700}
+  .rai-calc .rai-callout p{margin:0;color:var(--rai-grey-700);font-size:14px}
+
+  .rai-calc .rai-recovery-math{
+    margin-top:22px;background:#F7F9FD;border:1px solid #DCE3EE;
+    border-radius:12px;padding:20px 22px;
+  }
+  .rai-calc .rai-recovery-math h3{margin:0 0 10px;font-size:15px;color:var(--rai-navy);font-weight:800;letter-spacing:-.1px}
+  .rai-calc .rai-recovery-math .rai-steps{display:grid;gap:10px;margin:10px 0 0}
+  .rai-calc .rai-recovery-math .rai-step{
+    display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;
+    font-size:13.5px;color:var(--rai-navy);line-height:1.55;
+  }
+  .rai-calc .rai-recovery-math .rai-step-num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:24px;height:24px;border-radius:50%;background:var(--rai-navy);
+    color:var(--rai-white);font-weight:800;font-size:12px;
+  }
+  .rai-calc .rai-recovery-math code{
+    background:#FFF;border:1px solid #DCE3EE;border-radius:6px;
+    padding:1px 6px;font-size:12.5px;color:var(--rai-navy);
+    font-family:ui-monospace,Menlo,Consolas,monospace;
+  }
+  .rai-calc .rai-recovery-math .rai-total{
+    margin-top:12px;padding-top:12px;border-top:1px dashed #C7D2E3;
+    font-size:13.5px;color:var(--rai-navy);
+  }
+  .rai-calc .rai-recovery-math .rai-total strong{color:var(--rai-navy)}
+
+  .rai-calc .rai-disclaimer{color:var(--rai-grey-500);font-size:12px;margin-top:18px;line-height:1.55}
+
+  .rai-calc .rai-share-row{
+    display:flex;gap:10px;align-items:center;margin-top:18px;
+    color:var(--rai-grey-500);font-size:13px;flex-wrap:wrap;
+  }
+  .rai-calc .rai-share-btn{
+    border:1px solid var(--rai-grey-300);background:var(--rai-white);
+    padding:6px 12px;border-radius:8px;font-weight:600;font-size:12.5px;
+    color:var(--rai-navy);cursor:pointer;font-family:inherit;
+  }
+  .rai-calc .rai-share-btn:hover{border-color:var(--rai-navy)}
+</style>
+
+<div class="rai-calc">
+  <div class="rai-grid">
+
+    <!-- ===== INPUTS ===== -->
+    <aside class="rai-card">
+      <h2>Your trial</h2>
+      <div class="rai-cardsub">Change any input to see results update instantly.</div>
+
+      <div class="rai-field">
+        <label for="rai_phase">Trial phase</label>
+        <select id="rai_phase">
+          <option value="I"   data-target="42"  data-sites="13"  data-duration="12.6">Phase I</option>
+          <option value="II"  data-target="98"  data-sites="23"  data-duration="17.1" selected>Phase II</option>
+          <option value="III" data-target="511" data-sites="110" data-duration="18.6">Phase III</option>
+        </select>
+        <p class="rai-hint">Defaults from GlobalData Clinical Trials Database (Aug 2025) and Ikerian internal BD slide for macular degeneration trials.</p>
+      </div>
+
+      <div class="rai-field">
+        <label for="rai_indication">Indication</label>
+        <select id="rai_indication">
+          <option value="GA"    data-rate="55" data-throughput="0.4">Geographic Atrophy (GA / dry AMD)</option>
+          <option value="nAMD"  data-rate="48" data-throughput="0.5">Neovascular AMD (nAMD / wet AMD)</option>
+          <option value="DME"   data-rate="45" data-throughput="0.5">DME / Diabetic Retinopathy</option>
+          <option value="RVO"   data-rate="42" data-throughput="0.5">Retinal Vein Occlusion (RVO)</option>
+          <option value="OTHER" data-rate="52" data-throughput="0.5" selected>Other retina indication</option>
+        </select>
+        <p class="rai-hint">We pre-fill a typical screen-failure rate and screening throughput for the indication. Tune the failure rate below if you have your own benchmark.</p>
+      </div>
+
+      <div class="rai-field">
+        <label for="rai_sites">Number of trial sites</label>
+        <input id="rai_sites" type="number" min="1" value="23" inputmode="numeric" />
+      </div>
+
+      <div class="rai-field">
+        <label for="rai_target">Target enrolled patients</label>
+        <input id="rai_target" type="number" min="1" value="98" inputmode="numeric" />
+        <p class="rai-hint">Across all sites combined for this study arm.</p>
+      </div>
+
+      <div class="rai-field">
+        <label for="rai_fail">Baseline screen-failure rate</label>
+        <div class="rai-range-wrap">
+          <input id="rai_fail" type="range" min="25" max="70" step="1" value="52" />
+          <div class="rai-range-val"><span id="rai_failVal">52</span>%</div>
+        </div>
+        <p class="rai-hint">Industry average in retina is ~52% (Cohen et al. 2024). About 44% of those failures are driven by ocular / imaging-assessable criteria — the addressable share. RetinAI Discovery<sup>&reg;</sup> recovers 83% of that share in our single-site GATHER 1 &amp; GATHER 2 PoC, by combining AI imaging analysis with EMR criteria matching before any in-clinic visit.</p>
+      </div>
+
+      <div class="rai-disclaimer"><strong>Scope:</strong> Phase I / II / III retina trials. <strong>Assumptions:</strong> $3,000 direct cost per screen failure, $40,000/day trial burn rate, indication-specific screening throughput (wet AMD ~0.5/site/month, dry AMD ~0.4/site/month, others ~0.5/site/month), 22 working days per month (Tufts CSDD 2024 convention), 44% of retina screen failures are imaging-driven (Cohen et al. 2024), 83% of imaging-driven failures recovered by RetinAI Discovery<sup>&reg;</sup> (single-site PoC on GATHER 1 &amp; GATHER 2: 10,421 patients in site database → 270 after AI image filter → 24 fully qualified candidates after EMR review). The 17% gap reflects patients whose prior imaging wasn't available in the site database. See methodology on the page for sources.</div>
+    </aside>
+
+    <!-- ===== RESULTS ===== -->
+    <section>
+      <div class="rai-card" id="rai_resultsCard">
+        <div class="rai-results-head">
+          <h2>Your projected screen-failure exposure</h2>
+          <span class="rai-tag">Live estimate</span>
+        </div>
+
+        <div class="rai-stat-grid">
+          <div class="rai-stat">
+            <div class="rai-num" id="rai_statScreen">—</div>
+            <div class="rai-lbl">Patients you'll screen</div>
+          </div>
+          <div class="rai-stat">
+            <div class="rai-num" id="rai_statFails">—</div>
+            <div class="rai-lbl">Projected screen failures</div>
+          </div>
+          <div class="rai-stat">
+            <div class="rai-num" id="rai_statCost">—</div>
+            <div class="rai-lbl">Direct cost of those failures</div>
+          </div>
+        </div>
+
+        <div class="rai-compare" aria-label="Current approach vs RetinAI comparison">
+          <div class="rai-row rai-head">
+            <div class="rai-cell-lbl">Scenario</div>
+            <div class="rai-baseline">Current approach</div>
+            <div class="rai-withai">With RetinAI</div>
+          </div>
+          <div class="rai-row">
+            <div class="rai-cell-lbl">Patients to screen</div>
+            <div class="rai-baseline" id="rai_rowScrA">—</div>
+            <div class="rai-withai" id="rai_rowScrB">—</div>
+          </div>
+          <div class="rai-row">
+            <div class="rai-cell-lbl">Screen failures</div>
+            <div class="rai-baseline" id="rai_rowFailsA">—</div>
+            <div class="rai-withai" id="rai_rowFailsB">—</div>
+          </div>
+          <div class="rai-row">
+            <div class="rai-cell-lbl">Months to enroll</div>
+            <div class="rai-baseline" id="rai_rowTimeA">—</div>
+            <div class="rai-withai" id="rai_rowTimeB">—</div>
+          </div>
+          <div class="rai-row">
+            <div class="rai-cell-lbl">Direct cost of failures</div>
+            <div class="rai-baseline" id="rai_rowDirectA">—</div>
+            <div class="rai-withai" id="rai_rowDirectB">—</div>
+          </div>
+          <div class="rai-row">
+            <div class="rai-cell-lbl">Enrollment time impact</div>
+            <div class="rai-baseline" id="rai_rowBurnA">—</div>
+            <div class="rai-withai" id="rai_rowBurnB">—</div>
+          </div>
+          <div class="rai-row rai-totals">
+            <div class="rai-cell-lbl"><strong>Total potential recovery</strong></div>
+            <div class="rai-baseline">&nbsp;</div>
+            <div class="rai-withai" id="rai_rowTotal">—</div>
+          </div>
+        </div>
+
+        <div class="rai-callout">
+          <h3 id="rai_calloutHead">You could recover ~$0 and ~0 months on this study alone.</h3>
+          <p id="rai_calloutBody">Cohen et al. 2024 found 44% of retinal screen failures are driven by imaging criteria. Based on our PoC from the GATHER 1 &amp; GATHER 2 study, RetinAI Discovery<sup>&reg;</sup> would recover 83% of those by pre-filtering the imaging library before any in-clinic visit.</p>
+        </div>
+
+        <div class="rai-recovery-math" aria-label="How recovery is calculated">
+          <h3>How is your potential recovery calculated?</h3>
+          <div class="rai-steps">
+            <div class="rai-step"><span class="rai-step-num">1</span><div><strong>Fewer patients need screening.</strong> At your baseline <code id="rai_rm_rateA">—</code> fail rate, you screen <code id="rai_rm_scrA">—</code> to enroll your target. With RetinAI Discovery<sup>&reg;</sup>'s <code id="rai_rm_rateB">—</code> residual rate (non-imaging fails that imaging cannot assess), you only need <code id="rai_rm_scrB">—</code>. Formula: <code>screened = target &divide; (1 &minus; rate)</code>.</div></div>
+            <div class="rai-step"><span class="rai-step-num">2</span><div><strong>Fewer screen failures.</strong> Manual: <code id="rai_rm_failsA">—</code> failures at $3,000 each = <code id="rai_rm_directA">—</code>. With RetinAI Discovery<sup>&reg;</sup>: <code id="rai_rm_failsB">—</code> residual non-imaging failures = <code id="rai_rm_directB">—</code>. Direct savings: <code id="rai_rm_directSave">—</code>.</div></div>
+            <div class="rai-step"><span class="rai-step-num">3</span><div><strong>Faster enrollment.</strong> Screening capacity = sites &times; <code id="rai_rm_throughput">0.5</code>/site/month (indication-specific). Fewer people to screen means fewer months to enroll. Manual: <code id="rai_rm_mA">—</code>. With RetinAI Discovery<sup>&reg;</sup>: <code id="rai_rm_mB">—</code>. Time saved: <code id="rai_rm_mSaved">—</code>.</div></div>
+            <div class="rai-step"><span class="rai-step-num">4</span><div><strong>Trial delay savings.</strong> Every month of enrollment delay costs $40,000/day &times; 22 working days = $880K of trial burn (Tufts CSDD 2024). Months saved &times; $880K = <code id="rai_rm_burnSave">—</code> of avoidable burn.</div></div>
+          </div>
+          <div class="rai-total"><strong>Total potential recovery = direct savings + trial delay savings.</strong> On your current inputs: <code id="rai_rm_directSave2">—</code> + <code id="rai_rm_burnSave2">—</code> = <code id="rai_rm_totalFinal">—</code>. Portfolio-level opportunity cost from launching earlier (~$17.6M/month of delay avoided, per Tufts CSDD 2024) is shown separately in the callout above because it depends on market modelling beyond this lite calculator.</div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  var root = document.querySelector('.rai-calc');
+  if (!root) return;
+  var $ = function(id){ return root.querySelector('#' + id); };
+
+  // ------ Constants (Phase I/II/III retina; Ikerian internal slides + Tufts CSDD 2024 + Cohen et al. 2024 + Eichenbaum GATHER 1 & GATHER 2 PoC) ------
+  var COST_PER_FAIL            = 3000;
+  var BURN_PER_DAY             = 40000;
+  var IMAGING_SHARE            = 0.44;     // Cohen et al. 2024
+  var DISCOVERY_RECOVERY       = 0.83;     // GATHER 1 & GATHER 2 PoC, precise value
+  var WORKING_DAYS_PER_MONTH   = 22;       // Tufts CSDD convention
+  var OPPORTUNITY_PER_MONTH    = 17600000; // $800K/day × 22 working days (Tufts CSDD 2024)
+  // Screening throughput is read per-indication from data-throughput on each indication option.
+
+  // ------ Helpers ------
+  function fmtInt(n){ return Math.round(n).toLocaleString("en-US"); }
+  function fmtUSD(n){
+    if (!isFinite(n)) return "—";
+    if (Math.abs(n) >= 1e9) return "$" + (n/1e9).toFixed(1).replace(/\.0$/,'') + "B";
+    if (Math.abs(n) >= 1e6) return "$" + (n/1e6).toFixed(1).replace(/\.0$/,'') + "M";
+    if (Math.abs(n) >= 1e3) return "$" + (n/1e3).toFixed(0) + "K";
+    return "$" + Math.round(n).toLocaleString("en-US");
+  }
+  function fmtMonths(m){ return (m < 0.1 ? "< 0.1 months" : m.toFixed(1) + " months"); }
+
+  // ------ Wire up inputs ------
+  $("rai_phase").addEventListener("change", function(e){
+    var opt = e.target.selectedOptions[0];
+    $("rai_target").value = opt.dataset.target;
+    $("rai_sites").value  = opt.dataset.sites;
+    recalc();
+  });
+  $("rai_indication").addEventListener("change", function(e){
+    var rate = parseInt(e.target.selectedOptions[0].dataset.rate, 10);
+    $("rai_fail").value = rate;
+    $("rai_failVal").textContent = rate;
+    recalc();
+  });
+  $("rai_fail").addEventListener("input", function(e){
+    $("rai_failVal").textContent = e.target.value;
+    recalc();
+  });
+  ["rai_sites","rai_target"].forEach(function(id){
+    $(id).addEventListener("input", recalc);
+  });
+
+  // ------ Core calc ------
+  function recalc(){
+    var target = Math.max(1, parseInt($("rai_target").value || 0, 10));
+    var sites  = Math.max(1, parseInt($("rai_sites").value  || 0, 10));
+    var rateA  = Math.min(0.7, Math.max(0.1, parseInt($("rai_fail").value, 10) / 100));
+    // Pool-size-corrected residual rate: pre-filtering with imaging removes
+    // IS*rateA*DR of the original pool, so the remaining pool's fail rate is:
+    //   rateB = (rateA - IS*rateA*DR) / (1 - IS*rateA*DR)
+    var filterFrac = IMAGING_SHARE * rateA * DISCOVERY_RECOVERY;
+    var rateB      = Math.max(0.05, (rateA - filterFrac) / (1 - filterFrac));
+    var throughput = parseFloat($("rai_indication").selectedOptions[0].dataset.throughput) || 0.5;
+
+    var screenedA = target / (1 - rateA);
+    var screenedB = target / (1 - rateB);
+    var failsA    = screenedA - target;
+    var failsB    = screenedB - target;
+    var directA   = failsA * COST_PER_FAIL;
+    var directB   = failsB * COST_PER_FAIL;
+
+    var capacity    = sites * throughput;
+    var monthsA     = screenedA / capacity;
+    var monthsB     = screenedB / capacity;
+    var monthsSaved = Math.max(0, monthsA - monthsB);
+    var burnSaved   = monthsSaved * WORKING_DAYS_PER_MONTH * BURN_PER_DAY;
+    var opportunity = monthsSaved * OPPORTUNITY_PER_MONTH;
+    var totalRecovery = (directA - directB) + burnSaved;
+
+    $("rai_statScreen").textContent = fmtInt(screenedA);
+    $("rai_statFails").textContent  = fmtInt(failsA);
+    $("rai_statCost").textContent   = fmtUSD(directA);
+
+    var burnA = monthsA * WORKING_DAYS_PER_MONTH * BURN_PER_DAY;
+    var burnB = monthsB * WORKING_DAYS_PER_MONTH * BURN_PER_DAY;
+    $("rai_rowScrA").textContent    = fmtInt(screenedA);
+    $("rai_rowScrB").textContent    = fmtInt(screenedB);
+    $("rai_rowFailsA").textContent  = fmtInt(failsA);
+    $("rai_rowFailsB").textContent  = fmtInt(failsB);
+    $("rai_rowTimeA").textContent   = fmtMonths(monthsA);
+    $("rai_rowTimeB").textContent   = fmtMonths(monthsB);
+    $("rai_rowDirectA").textContent = fmtUSD(directA);
+    $("rai_rowDirectB").textContent = fmtUSD(directB);
+    $("rai_rowBurnA").textContent   = fmtUSD(burnA) + " burn";
+    $("rai_rowBurnB").textContent   = fmtUSD(burnB) + " burn";
+    $("rai_rowTotal").textContent   = fmtUSD(totalRecovery) + "  +  " + fmtMonths(monthsSaved);
+
+    var directSave = directA - directB;
+    $("rai_rm_rateA").textContent     = (rateA*100).toFixed(0) + "%";
+    $("rai_rm_rateB").textContent     = (rateB*100).toFixed(0) + "%";
+    $("rai_rm_scrA").textContent      = fmtInt(screenedA) + " patients";
+    $("rai_rm_scrB").textContent      = fmtInt(screenedB) + " patients";
+    $("rai_rm_failsA").textContent    = fmtInt(failsA);
+    $("rai_rm_failsB").textContent    = fmtInt(failsB);
+    $("rai_rm_directA").textContent   = fmtUSD(directA);
+    $("rai_rm_directB").textContent   = fmtUSD(directB);
+    $("rai_rm_directSave").textContent  = fmtUSD(directSave);
+    $("rai_rm_directSave2").textContent = fmtUSD(directSave);
+    $("rai_rm_mA").textContent        = fmtMonths(monthsA);
+    $("rai_rm_mB").textContent        = fmtMonths(monthsB);
+    $("rai_rm_mSaved").textContent    = fmtMonths(monthsSaved);
+    $("rai_rm_burnSave").textContent  = fmtUSD(burnSaved);
+    $("rai_rm_burnSave2").textContent = fmtUSD(burnSaved);
+    $("rai_rm_totalFinal").textContent = fmtUSD(totalRecovery);
+    $("rai_rm_throughput").textContent = throughput.toFixed(1);
+
+    $("rai_calloutHead").textContent =
+      "On this study, you could recover ~" + fmtUSD(totalRecovery) +
+      " and ~" + fmtMonths(monthsSaved) + " of enrollment time.";
+    $("rai_calloutBody").innerHTML =
+      "Of your projected " + fmtInt(failsA) + " screen failures, ~" +
+      fmtInt(failsA * IMAGING_SHARE) +
+      " are driven by ocular / imaging criteria (Cohen et al. 2024). Based on our PoC from the GATHER 1 &amp; GATHER 2 study, RetinAI Discovery<sup>&reg;</sup> would recover 83% of those by pre-filtering the imaging library before any in-clinic visit. The ~" +
+      fmtInt(failsB) + " residual failures on this study are the non-imaging-driven fails (medical history, labs, comorbidities) that imaging cannot assess. " +
+      "Portfolio-level opportunity cost from launching earlier could add another ~" + fmtUSD(opportunity) + " on top.";
+  }
+
+  // ------ Deep-link prefill ------
+  var qp = new URLSearchParams(location.search);
+  if (qp.has("phase")) {
+    var phOpt = Array.prototype.slice.call($("rai_phase").options).find(function(o){ return o.value === qp.get("phase"); });
+    if (phOpt){
+      phOpt.selected = true;
+      $("rai_target").value = phOpt.dataset.target;
+      $("rai_sites").value  = phOpt.dataset.sites;
+    }
+  }
+  if (qp.has("indication")) {
+    var opt = Array.prototype.slice.call($("rai_indication").options).find(function(o){ return o.value === qp.get("indication"); });
+    if (opt){ opt.selected = true; $("rai_fail").value = opt.dataset.rate; $("rai_failVal").textContent = opt.dataset.rate; }
+  }
+  if (qp.has("sites"))  $("rai_sites").value  = qp.get("sites");
+  if (qp.has("target")) $("rai_target").value = qp.get("target");
+  if (qp.has("fail")){ $("rai_fail").value = qp.get("fail"); $("rai_failVal").textContent = qp.get("fail"); }
+
+  recalc();
+})();
+</script>
